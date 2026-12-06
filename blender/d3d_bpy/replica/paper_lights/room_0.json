@@ -1,0 +1,142 @@
+{
+ "scene": "room_0",
+ "source": "light objects of the .blend file used for the AAAI 2027 Replica renders",
+ "lights": [
+  {
+   "name": "Light_Ceiling_1",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    0.3475,
+    0.8928,
+    1.2185
+   ],
+   "rotation_euler": [
+    3.14159,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 1.0
+  },
+  {
+   "name": "Light_Ceiling_2",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    2.2989,
+    2.177,
+    1.2319
+   ],
+   "rotation_euler": [
+    3.14159,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 1.0
+  },
+  {
+   "name": "Light_Ceiling_3",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    4.0987,
+    0.9685,
+    1.2341
+   ],
+   "rotation_euler": [
+    3.14159,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 1.0
+  },
+  {
+   "name": "Light_Ceiling_4",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    5.8885,
+    2.0202,
+    1.2531
+   ],
+   "rotation_euler": [
+    3.14159,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 1.0
+  },
+  {
+   "name": "Light_Lamp",
+   "type": "POINT",
+   "energy": 60.0,
+   "color": [
+    1.0,
+    0.8,
+    0.5
+   ],
+   "location": [
+    2.2824,
+    -0.7331,
+    -0.231
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shadow_soft_size": 0.15
+  },
+  {
+   "name": "Light_Window",
+   "type": "AREA",
+   "energy": 200.0,
+   "color": [
+    0.85,
+    0.92,
+    1.0
+   ],
+   "location": [
+    5.0,
+    3.5,
+    0.0
+   ],
+   "rotation_euler": [
+    -1.570796,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 1.5,
+   "size_y": 1.5
+  }
+ ]
+}

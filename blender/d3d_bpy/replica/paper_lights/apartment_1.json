@@ -1,0 +1,236 @@
+{
+ "scene": "apartment_1",
+ "source": "light objects of the .blend file used for the AAAI 2027 Replica renders",
+ "lights": [
+  {
+   "name": "Ceiling_0",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    0.227773,
+    0.327772,
+    1.098483
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_1",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    3.470586,
+    1.007054,
+    1.069145
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_2",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    0.022516,
+    4.020376,
+    1.047368
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_3",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    -0.964186,
+    2.367996,
+    1.076733
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_4",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    3.551177,
+    4.034568,
+    1.026388
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_5",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    6.280443,
+    1.219821,
+    1.045511
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_6",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    6.100892,
+    4.144614,
+    0.996094
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_7",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    -1.230541,
+    5.790351,
+    1.039211
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_8",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    3.621279,
+    5.816152,
+    0.997057
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_9",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    6.092273,
+    5.82628,
+    0.976597
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  }
+ ]
+}

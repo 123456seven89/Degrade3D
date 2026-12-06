@@ -1,0 +1,207 @@
+{
+ "scene": "hotel_0",
+ "source": "light objects of the .blend file used for the AAAI 2027 Replica renders",
+ "lights": [
+  {
+   "name": "Bed1_backlight",
+   "type": "AREA",
+   "energy": 100.0,
+   "color": [
+    1.0,
+    0.7,
+    0.45
+   ],
+   "location": [
+    -0.72,
+    2.42,
+    0.45
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.55,
+   "size_y": 0.05
+  },
+  {
+   "name": "Bed2_backlight",
+   "type": "AREA",
+   "energy": 100.0,
+   "color": [
+    1.0,
+    0.7,
+    0.45
+   ],
+   "location": [
+    0.5,
+    2.4,
+    0.45
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.55,
+   "size_y": 0.05
+  },
+  {
+   "name": "East_accent",
+   "type": "POINT",
+   "energy": 100.0,
+   "color": [
+    1.0,
+    0.95,
+    0.8
+   ],
+   "location": [
+    5.1,
+    -0.96,
+    1.4
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shadow_soft_size": 0.05
+  },
+  {
+   "name": "Mid_accent",
+   "type": "POINT",
+   "energy": 80.0,
+   "color": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "location": [
+    2.82,
+    -0.61,
+    1.4
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shadow_soft_size": 0.05
+  },
+  {
+   "name": "NE_wardrobe",
+   "type": "AREA",
+   "energy": 400.0,
+   "color": [
+    1.0,
+    0.6,
+    0.3
+   ],
+   "location": [
+    3.85,
+    2.2,
+    0.45
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.7,
+   "size_y": 0.8
+  },
+  {
+   "name": "NW_accent",
+   "type": "POINT",
+   "energy": 80.0,
+   "color": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "location": [
+    -2.3,
+    1.3,
+    1.5
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shadow_soft_size": 0.05
+  },
+  {
+   "name": "TV_LED_lower",
+   "type": "AREA",
+   "energy": 320.0,
+   "color": [
+    1.0,
+    0.65,
+    0.35
+   ],
+   "location": [
+    0.6,
+    -1.5,
+    -0.45
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 1.8,
+   "size_y": 0.1
+  },
+  {
+   "name": "TV_LED_upper",
+   "type": "AREA",
+   "energy": 320.0,
+   "color": [
+    1.0,
+    0.65,
+    0.35
+   ],
+   "location": [
+    0.6,
+    -1.5,
+    0.7
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 1.6,
+   "size_y": 0.1
+  },
+  {
+   "name": "Vertical_bar",
+   "type": "AREA",
+   "energy": 600.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    -2.5,
+    -1.2,
+    0.4
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.2,
+   "size_y": 1.3
+  }
+ ]
+}

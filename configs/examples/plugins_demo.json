@@ -1,0 +1,15 @@
+{
+  "name": "examples/plugins_demo",
+  "description": "Levels for the two example plugins in examples/plugins (vignetting: image side, haze: scene side), on top of the paper's common schedule.",
+  "extends": "paper/common",
+  "degradations": {
+    "vignetting": {
+      "params": {"falloff_power": 4.0},
+      "levels": {"1": {"strength": 0.2}, "2": {"strength": 0.4}, "3": {"strength": 0.6}, "4": {"strength": 0.8}, "5": {"strength": 1.0}}
+    },
+    "haze": {
+      "params": {"color": [0.80, 0.85, 0.95]},
+      "levels": {"1": {"density": 0.02}, "2": {"density": 0.05}, "3": {"density": 0.10}, "4": {"density": 0.20}, "5": {"density": 0.40}}
+    }
+  }
+}

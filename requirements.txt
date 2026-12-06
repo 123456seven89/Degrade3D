@@ -1,0 +1,6 @@
+# Image-side degradations and tools (Python >= 3.9).
+# The scene-side degradations run inside Blender 4.5.3 LTS and need nothing extra.
+numpy>=1.24
+scipy>=1.10
+pillow>=10.0
+OpenEXR>=3.3

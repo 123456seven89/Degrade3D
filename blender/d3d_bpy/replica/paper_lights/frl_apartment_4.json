@@ -1,0 +1,121 @@
+{
+ "scene": "frl_apartment_4",
+ "source": "light objects of the .blend file used for the AAAI 2027 Replica renders",
+ "lights": [
+  {
+   "name": "Ceiling_0",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    2.409122,
+    -6.183324,
+    1.21261
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_1",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    1.499042,
+    -5.331506,
+    1.330631
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_12",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    2.48391,
+    -0.455247,
+    1.37269
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_13",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    1.142946,
+    2.999346,
+    1.088406
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Ceiling_3",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    -0.584279,
+    -3.789976,
+    1.104343
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "scene": "frl_apartment_0",
+ "source": "light objects of the .blend file used for the AAAI 2027 Replica renders",
+ "lights": [
+  {
+   "name": "Ceiling_0",
+   "type": "AREA",
+   "energy": 50.0,
+   "color": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "location": [
+    5.87279,
+    -5.106538,
+    0.387254
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shape": "RECTANGLE",
+   "size": 0.6,
+   "size_y": 0.6
+  },
+  {
+   "name": "Lamp_0",
+   "type": "POINT",
+   "energy": 60.0,
+   "color": [
+    1.0,
+    0.8,
+    0.5
+   ],
+   "location": [
+    3.584012,
+    -6.967705,
+    -1.157007
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shadow_soft_size": 0.0
+  },
+  {
+   "name": "Lamp_1",
+   "type": "POINT",
+   "energy": 60.0,
+   "color": [
+    1.0,
+    0.8,
+    0.5
+   ],
+   "location": [
+    4.282503,
+    -7.12797,
+    -1.157394
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shadow_soft_size": 0.0
+  },
+  {
+   "name": "Lamp_2",
+   "type": "POINT",
+   "energy": 60.0,
+   "color": [
+    1.0,
+    0.8,
+    0.5
+   ],
+   "location": [
+    3.605102,
+    -4.107543,
+    -1.585944
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shadow_soft_size": 0.0
+  },
+  {
+   "name": "Lamp_3",
+   "type": "POINT",
+   "energy": 60.0,
+   "color": [
+    1.0,
+    0.8,
+    0.5
+   ],
+   "location": [
+    5.748199,
+    -5.129737,
+    -0.223611
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shadow_soft_size": 0.0
+  },
+  {
+   "name": "Lamp_4",
+   "type": "POINT",
+   "energy": 60.0,
+   "color": [
+    1.0,
+    0.8,
+    0.5
+   ],
+   "location": [
+    5.22682,
+    -0.076005,
+    -0.659245
+   ],
+   "rotation_euler": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shadow_soft_size": 0.0
+  }
+ ]
+}

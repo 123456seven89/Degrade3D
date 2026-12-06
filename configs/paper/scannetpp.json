@@ -1,0 +1,5 @@
+{
+  "name": "paper/scannetpp",
+  "description": "ScanNet++ scenes of the AAAI 2027 paper. Same schedule as paper/common.",
+  "extends": "paper/common"
+}

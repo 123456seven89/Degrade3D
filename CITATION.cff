@@ -16,6 +16,7 @@ authors:
     given-names: Yue
 url: "https://123456seven89.github.io/Degrade3D/"
 repository-code: "https://github.com/123456seven89/Degrade3D"
+license: MIT
 preferred-citation:
   type: conference-paper
   title: "Benchmarking Corruption Robustness for Feed-forward 3D Reconstruction Models"

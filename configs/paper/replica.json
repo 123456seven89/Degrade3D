@@ -1,0 +1,60 @@
+{
+  "name": "paper/replica",
+  "description": "Replica scenes of the AAAI 2027 paper. Defocus, far-focus defocus and noise use a Replica schedule, except in frl_apartment_0, frl_apartment_1 and room_0, which keep the common schedule.",
+  "extends": "paper/common",
+  "degradations": {
+    "defocus": {
+      "levels": {
+        "1": {"fstop": 0.75},
+        "2": {"fstop": 0.50},
+        "3": {"fstop": 0.28},
+        "4": {"fstop": 0.14},
+        "5": {"fstop": 0.07}
+      }
+    },
+    "defocus_far": {
+      "levels": {
+        "1": {"fstop": 0.28},
+        "2": {"fstop": 0.14},
+        "3": {"fstop": 0.07},
+        "4": {"fstop": 0.03},
+        "5": {"fstop": 0.014}
+      }
+    },
+    "noise": {
+      "levels": {
+        "1": {"lambda": 55.0, "sigma_read": 2.0, "sigma_row": 1.0},
+        "2": {"lambda": 24.0, "sigma_read": 1.0, "sigma_row": 0.5},
+        "3": {"lambda": 11.0, "sigma_read": 0.5, "sigma_row": 0.3},
+        "4": {"lambda": 7.0,  "sigma_read": 0.3, "sigma_row": 0.2},
+        "5": {"lambda": 3.5,  "sigma_read": 0.2, "sigma_row": 0.15}
+      }
+    }
+  },
+  "scene_overrides": [
+    {
+      "scenes": ["frl_apartment_0", "frl_apartment_1", "room_0"],
+      "degradations": {
+        "defocus": {
+          "levels": {
+            "1": {"fstop": 0.28}, "2": {"fstop": 0.14}, "3": {"fstop": 0.10}, "4": {"fstop": 0.07}, "5": {"fstop": 0.04}
+          }
+        },
+        "defocus_far": {
+          "levels": {
+            "1": {"fstop": 0.11}, "2": {"fstop": 0.07}, "3": {"fstop": 0.05}, "4": {"fstop": 0.03}, "5": {"fstop": 0.014}
+          }
+        },
+        "noise": {
+          "levels": {
+            "1": {"lambda": 20.0, "sigma_read": 1.60, "sigma_row": 0.80},
+            "2": {"lambda": 8.3,  "sigma_read": 1.00, "sigma_row": 0.50},
+            "3": {"lambda": 5.2,  "sigma_read": 1.10, "sigma_row": 0.55},
+            "4": {"lambda": 2.45, "sigma_read": 0.52, "sigma_row": 0.26},
+            "5": {"lambda": 1.75, "sigma_read": 0.46, "sigma_row": 0.23}
+          }
+        }
+      }
+    }
+  ]
+}

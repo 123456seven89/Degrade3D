@@ -11,4 +11,5 @@ outputs/
 *.npz
 *.exr
 *.pth
+*.blend1
 *.safetensors

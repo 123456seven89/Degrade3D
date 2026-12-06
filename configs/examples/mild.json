@@ -1,0 +1,56 @@
+{
+  "name": "examples/mild",
+  "description": "A milder five-level schedule whose level 5 is roughly the paper's level 1. It was drafted during development and NOT used in the paper; treat it as a starting point and check the images before using it. Motion blur uses LINEAR shutter interpolation, so translation_m and rotation_deg are the motion actually swept during exposure.",
+  "degradations": {
+    "fog": {"levels": {"1": {"ramp_bright": 0.10}, "2": {"ramp_bright": 0.25}, "3": {"ramp_bright": 0.45}, "4": {"ramp_bright": 0.70}, "5": {"ramp_bright": 1.00}}},
+    "defocus": {
+      "params": {"min_focus_m": 0.6, "max_focus_m": 1.0},
+      "levels": {"1": {"fstop": 5.6}, "2": {"fstop": 3.5}, "3": {"fstop": 2.2}, "4": {"fstop": 1.4}, "5": {"fstop": 0.95}}
+    },
+    "defocus_far": {
+      "params": {"min_focus_m": 50.0, "max_focus_m": 80.0},
+      "levels": {"1": {"fstop": 5.6}, "2": {"fstop": 3.5}, "3": {"fstop": 2.2}, "4": {"fstop": 1.4}, "5": {"fstop": 0.95}}
+    },
+    "motion_blur": {
+      "params": {"interpolation": "LINEAR", "quaternion_fix": true},
+      "levels": {
+        "1": {"translation_m": 0.0080, "rotation_deg": 0.30},
+        "2": {"translation_m": 0.0180, "rotation_deg": 0.65},
+        "3": {"translation_m": 0.0300, "rotation_deg": 1.05},
+        "4": {"translation_m": 0.0520, "rotation_deg": 1.85},
+        "5": {"translation_m": 0.0675, "rotation_deg": 2.40}
+      }
+    },
+    "low_light": {
+      "params": {"clamp_highlights": true},
+      "levels": {
+        "1": {"ev": 0.60, "sigma_read": 0.25, "sigma_row": 0.05, "digital_gain": 1.00},
+        "2": {"ev": 1.35, "sigma_read": 0.50, "sigma_row": 0.10, "digital_gain": 1.05},
+        "3": {"ev": 2.40, "sigma_read": 0.90, "sigma_row": 0.18, "digital_gain": 1.15},
+        "4": {"ev": 3.85, "sigma_read": 1.60, "sigma_row": 0.32, "digital_gain": 1.35},
+        "5": {"ev": 5.80, "sigma_read": 3.00, "sigma_row": 0.50, "digital_gain": 1.60}
+      }
+    },
+    "over_exposure": {
+      "levels": {
+        "1": {"ev": 0.10, "spill_sigma": 0.25, "spill_strength": 0.015, "glare_sigma": 1.5, "glare_strength": 0.03, "desat_strength": 0.02},
+        "2": {"ev": 0.25, "spill_sigma": 0.50, "spill_strength": 0.035, "glare_sigma": 2.5, "glare_strength": 0.07, "desat_strength": 0.05},
+        "3": {"ev": 0.50, "spill_sigma": 0.90, "spill_strength": 0.070, "glare_sigma": 4.0, "glare_strength": 0.15, "desat_strength": 0.12},
+        "4": {"ev": 0.85, "spill_sigma": 1.50, "spill_strength": 0.140, "glare_sigma": 6.0, "glare_strength": 0.30, "desat_strength": 0.25},
+        "5": {"ev": 1.35, "spill_sigma": 2.50, "spill_strength": 0.250, "glare_sigma": 9.0, "glare_strength": 0.55, "desat_strength": 0.45}
+      }
+    },
+    "noise": {
+      "levels": {
+        "1": {"lambda": 1200.0, "sigma_read": 0.4, "sigma_row": 0.15},
+        "2": {"lambda": 500.0, "sigma_read": 0.6, "sigma_row": 0.25},
+        "3": {"lambda": 180.0, "sigma_read": 0.9, "sigma_row": 0.35},
+        "4": {"lambda": 40.0, "sigma_read": 1.4, "sigma_row": 0.65},
+        "5": {"lambda": 20.0, "sigma_read": 1.6, "sigma_row": 0.80}
+      }
+    },
+    "jpeg": {
+      "levels": {"1": {"quality": 80}, "2": {"quality": 55}, "3": {"quality": 35}, "4": {"quality": 18}, "5": {"quality": 8}}
+    }
+  }
+}

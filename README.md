@@ -10,7 +10,7 @@ Zhiheng Zhang<sup>1</sup>, Dongliang Xu<sup>1</sup>, Xiangtao Kong<sup>2</sup>, 
 
 [![Project Page](https://img.shields.io/badge/Project-Page-1f6f78)](https://123456seven89.github.io/Degrade3D/)
 <!-- TODO: arXiv badge, e.g. [![arXiv](https://img.shields.io/badge/arXiv-XXXX.XXXXX-b31b1b)](https://arxiv.org/abs/XXXX.XXXXX) -->
-<!-- TODO: license badge once LICENSE is added -->
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <img src="assets/teaser.webp" width="760" alt="Clean and degraded view sequences and the resulting reconstructions">
 
@@ -20,7 +20,8 @@ Degrade3D renders paired clean and degraded views from the ground-truth meshes o
 
 ## News
 
-- **2026-12** Degrade3D is accepted to AAAI 2027. Code and data are being prepared for release; see the [release plan](#release-plan).
+- **2026-12** Degradation-generation code released: render clean views and all eight degradations for the paper's scenes or your own, see [Generate degraded data](#generate-degraded-data).
+- **2026-12** Degrade3D is accepted to AAAI 2027. The evaluation toolkit and data are being prepared for release; see the [release plan](#release-plan).
 
 ## Benchmark at a glance
 
@@ -37,6 +38,38 @@ Degradation types and where they act in image formation:
 | Path-traced in the scene (Blender Cycles) | Linear radiance (before 8-bit quantization) | 8-bit image |
 |---|---|---|
 | fog, defocus, far-focus defocus, motion blur | low light, over-exposure | sensor noise, JPEG |
+
+## Generate degraded data
+
+This repository contains the pipeline that produced Degrade3D. The four scene-side types are path-traced in **Blender 4.5.3 LTS** (build hash `67807e1800cc`), the version used for the paper; the four image-side types run in Python on the clean render.
+
+```bash
+pip install -r requirements.txt     # numpy, scipy, pillow, OpenEXR (for the image-side types)
+export BLENDER=/path/to/blender-4.5.3-linux-x64/blender
+
+python scripts/generate.py --blender "$BLENDER" --adapter hm3d \
+    --scene-path /data/hm3d/00834-AWUFxHEyV3T/AWUFxHEyV3T.glb \
+    --trajectory trajectories/hm3d/00834-AWUFxHEyV3T.json \
+    --config paper/hm3d --out outputs/hm3d/00834-AWUFxHEyV3T
+```
+
+This writes `clean/` (RGB, linear radiance, depth, poses) and `corruption/<type>/severity_<k>/` for all eight types and five levels. The source scenes are not redistributed; download them from ScanNet++, Replica and HM3D (see [Source datasets](#source-datasets)).
+
+| Guide | What it covers |
+|---|---|
+| [docs/GENERATION.md](docs/GENERATION.md) | installation, Blender version, step-by-step generation, reproducing the paper's data, your own scenes, output format |
+| [docs/CUSTOMIZE.md](docs/CUSTOMIZE.md) | changing severities (milder, stronger, more levels, per-scene), adding your own degradation types as plugins |
+| [docs/PARAMETERS.md](docs/PARAMETERS.md) | every parameter of every type, its physical meaning, defaults and the paper's values per dataset |
+
+```text
+degrade3d/                  image-side degradations, config loader, image I/O (pure Python)
+blender/                    Blender scripts: clean render, scene-side degradations, scene loaders
+configs/paper/              severity schedules used in the paper (ScanNet++, HM3D, Replica)
+configs/examples/           example custom schedules
+trajectories/               camera trajectories of the 30 benchmark scenes
+examples/plugins/           two example plugins (vignetting, haze)
+scripts/                    generate.py (end to end), apply_image_degradations.py, show_config.py
+```
 
 ## Leaderboard
 
@@ -62,9 +95,9 @@ Bold marks the best value in each column. AbsRel is capped at 2.0. DA3-Base and 
 ## Release plan
 
 - [x] Project page
+- [x] Rendering pipeline: Blender 4.5.3 scripts, degradation modules and severity schedules
+- [x] Camera trajectories of the 30 scenes and the paper's per-dataset parameters
 - [ ] Evaluation toolkit: data loaders, metrics (AUC@5, AbsRel, Overall, RmCE, RDS) and wrappers for the evaluated models
-- [ ] Rendering pipeline: Blender 4.5.3 scripts, corruption modules and severity schedules
-- [ ] Benchmark metadata: scene lists, camera trajectories and per-condition parameters
 - [ ] Frozen results for every model and a script that recomputes the leaderboard
 - [ ] Rendered views, released as far as the source-dataset terms allow (see below)
 
@@ -85,4 +118,6 @@ Degrade3D is derived from [ScanNet++](https://scannetpp.mlsg.cit.tum.de/scannetp
 
 ## License
 
-To be added with the first code release.
+The code, configs and camera trajectories in this repository are released under the [MIT License](LICENSE).
+
+The license does not cover the source datasets. ScanNet++, Replica and HM3D, and any images rendered from their scenes, remain under their original terms (see [Source datasets](#source-datasets)).

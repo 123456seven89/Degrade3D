@@ -1,0 +1,11 @@
+{
+  "name": "examples/seven_levels",
+  "description": "Shows how to extend a schedule: start from the paper's common schedule, add levels 6 and 7 to fog and noise, and make motion blur physically exact (LINEAR shutter). Untested values.",
+  "extends": "paper/common",
+  "degradations": {
+    "fog": {"levels": {"6": {"ramp_bright": 4.0}, "7": {"ramp_bright": 5.0}}},
+    "noise": {"levels": {"6": {"lambda": 1.2, "sigma_read": 0.40, "sigma_row": 0.20},
+                         "7": {"lambda": 0.8, "sigma_read": 0.35, "sigma_row": 0.18}}},
+    "motion_blur": {"params": {"interpolation": "LINEAR"}}
+  }
+}
