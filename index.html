@@ -98,7 +98,7 @@ h2 { font-size: 28px; letter-spacing: -.015em; margin: 0 0 8px; }
 .lead { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
 h3 { font-size: 18px; margin: 0 0 6px; }
 .figure { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
-.figure img { border-radius: 6px; margin: 0 auto; background: #fff; }
+.figure img { border-radius: 6px; margin: 0 auto; background: #fff; height: auto; }
 .figure.teaser img { max-width: 860px; width: 100%; height: auto; }
 .caption { color: var(--muted); font-size: 14px; margin: 10px 2px 0; }
 .tldr { font-size: 18px; max-width: 860px; margin: 26px auto 0; text-align: left; }
@@ -167,14 +167,16 @@ td.gsep, th.gsep { border-left: 1px solid var(--line); }
 
 /* findings */
 .findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-@media (max-width: 760px) { .findings { grid-template-columns: 1fr; } }
-.finding { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 760px) { .findings { grid-template-columns: minmax(0, 1fr); } }
+.finding { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
 .finding.wide { grid-column: 1 / -1; }
 .finding .num { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .06em; }
 .finding p { margin: 0; font-size: 15px; color: var(--muted); }
 .finding p b { color: var(--text); }
-.finding img { border-radius: 6px; background: #fff; margin: auto auto 0; max-height: 340px; width: auto; max-width: 100%; }
-.finding.wide img { max-height: none; width: 100%; }
+.finding img { border-radius: 6px; background: #fff; margin: auto auto 0; max-height: 340px; width: auto; height: auto; max-width: 100%; }
+.finding.wide img { max-height: none; width: 100%; height: auto; }
+.scroll-x { overflow-x: auto; }
+@media (max-width: 760px) { .scroll-x img { min-width: 680px; } }
 
 table.mini { min-width: 0; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
 table.mini th, table.mini td { padding: 6px 12px; }
@@ -360,7 +362,7 @@ footer p { margin: 0 0 6px; }
         <div class="num">03 &middot; TASK-SPECIFIC EFFECTS</div>
         <h3>The hardest degradation depends on the task</h3>
         <p>Relative to the task-wise average (RDS), fog hurts reconstruction most (<b>1.71</b>) and far-focus defocus hurts depth most (<b>1.47</b>), while pose has a flatter profile. Over-exposure and JPEG stay below average on all three tasks.</p>
-        <img src="static/images/fig03_degradation_sensitivity.webp" alt="Relative degradation sensitivity per task and degradation type" width="2000" height="364" loading="lazy">
+        <div class="scroll-x"><img src="static/images/fig03_degradation_sensitivity.webp" alt="Relative degradation sensitivity per task and degradation type" width="2000" height="364" loading="lazy"></div>
       </article>
       <article class="finding">
         <div class="num">04 &middot; VIEW COMPOSITION</div>
@@ -454,6 +456,7 @@ footer p { margin: 0 0 6px; }
 
   /* ---------- degradation explorer ---------- */
   const SCENES = [
+    // replica_room_0 = frame 0003; motion_blur_3..5 re-rendered with the released code (quaternion_fix), the paper's copies of these three are affected by the keyframe flip
     { id: 'replica_room_0', label: 'Replica · room_0' },
     { id: 'hm3d_00834', label: 'HM3D · 00834' },
   ];
