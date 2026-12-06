@@ -8,8 +8,8 @@ Zhiheng Zhang<sup>1</sup>, Dongliang Xu<sup>1</sup>, Xiangtao Kong<sup>2</sup>, 
 
 <sup>1</sup>Shandong University &nbsp; <sup>2</sup>The Hong Kong Polytechnic University &nbsp; <sup>3</sup>Mohamed bin Zayed University of Artificial Intelligence
 
+[![Paper](https://img.shields.io/badge/Paper-arXiv%202612.02105-b31b1b)](https://arxiv.org/abs/2612.02105)
 [![Project Page](https://img.shields.io/badge/Project-Page-1f6f78)](https://123456seven89.github.io/Degrade3D/)
-<!-- TODO: arXiv badge, e.g. [![arXiv](https://img.shields.io/badge/arXiv-XXXX.XXXXX-b31b1b)](https://arxiv.org/abs/XXXX.XXXXX) -->
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <img src="assets/teaser.webp" width="760" alt="Clean and degraded view sequences and the resulting reconstructions">

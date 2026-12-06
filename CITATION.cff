@@ -17,6 +17,13 @@ authors:
 url: "https://123456seven89.github.io/Degrade3D/"
 repository-code: "https://github.com/123456seven89/Degrade3D"
 license: MIT
+identifiers:
+  - type: doi
+    value: 10.48550/arXiv.2612.02105
+    description: arXiv preprint
+  - type: url
+    value: "https://arxiv.org/abs/2612.02105"
+    description: arXiv abstract page
 preferred-citation:
   type: conference-paper
   title: "Benchmarking Corruption Robustness for Feed-forward 3D Reconstruction Models"
