@@ -12,7 +12,7 @@ Zhiheng Zhang<sup>1</sup>, Dongliang Xu<sup>1</sup>, Xiangtao Kong<sup>2</sup>, 
 [![Project Page](https://img.shields.io/badge/Project-Page-1f6f78)](https://123456seven89.github.io/Degrade3D/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-<img src="assets/teaser.webp" width="760" alt="Clean and degraded view sequences and the resulting reconstructions">
+<img src="assets/overview.webp" width="100%" alt="Degrade3D overview: scene meshes and camera poses are rendered in Blender into clean views, depth and eight degradations (fog, defocus, far-focus defocus, motion blur, low light, overexposure, noise, JPEG)">
 
 </div>
 
