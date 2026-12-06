@@ -16,35 +16,50 @@ Zhiheng Zhang<sup>1</sup>, Dongliang Xu<sup>1</sup>, Xiangtao Kong<sup>2</sup>, 
 
 </div>
 
-Degrade3D renders paired clean and degraded views from the ground-truth meshes of ScanNet++, Replica and HM3D with a physically based pipeline, and evaluates feed-forward 3D reconstruction models on camera pose, depth and reconstruction under eight degradation types at five severity levels.
+This repository contains the degradation-synthesis pipeline of Degrade3D. Give it a 3D scene mesh and a camera trajectory, and it renders clean views (RGB, linear radiance, depth, camera poses) together with eight physically based degradations at any severity you configure. It is the code that produced the Degrade3D benchmark, and it works just as well on your own scenes, with your own severity levels and with degradation types you add yourself.
 
 ## News
 
-- **2026-12** Degradation-generation code released: render clean views and all eight degradations for the paper's scenes or your own, see [Generate degraded data](#generate-degraded-data).
-- **2026-12** Degrade3D is accepted to AAAI 2027. The evaluation toolkit and data are being prepared for release; see the [release plan](#release-plan).
+- **2026-12** Degradation-synthesis code released.
+- **2026-12** Degrade3D is accepted to AAAI 2027.
 
-## Benchmark at a glance
+## Degradation types
 
-| | |
-|---|---|
-| Scenes | 30 indoor scenes, 10 each from ScanNet++, Replica and HM3D |
-| Views | ordered 10-view sequence per scene, 1024&times;768, 60&deg; horizontal FoV |
-| Conditions | clean + 8 degradation types &times; 5 severities = 41 per scene (12,300 images) |
-| Tasks | pose (AUC@5), depth (AbsRel), reconstruction (Overall, m) |
-| Models | 14, evaluated zero-shot with released weights |
+Each degradation is applied where it happens in a real camera, so a clean view and its degraded versions share the same scene, poses and depth.
 
-Degradation types and where they act in image formation:
+| Type | Where it acts | What it simulates | Main severity parameter |
+|---|---|---|---|
+| `fog` | 3D scene, path-traced in Blender | patchy scattering volume filling the room; glows around lights | `ramp_bright` (density) |
+| `defocus` | 3D scene, path-traced | thin-lens depth of field, focused near, background blurred | `fstop` |
+| `defocus_far` | 3D scene, path-traced | focused far, foreground blurred | `fstop` |
+| `motion_blur` | 3D scene, path-traced | camera translates and rotates during the exposure | `translation_m`, `rotation_deg` |
+| `low_light` | linear radiance, before 8-bit | under-exposure, then photon shot noise, read noise, row banding and ISO gain | `ev` (+ noise terms) |
+| `over_exposure` | linear radiance, before 8-bit | over-exposure with sensor spill, lens glare and highlight desaturation | `ev` (+ spill and glare) |
+| `noise` | 8-bit image | Poisson–Gaussian sensor noise | `lambda` |
+| `jpeg` | 8-bit image | JPEG compression, optionally after downscaling | `quality` |
 
-| Path-traced in the scene (Blender Cycles) | Linear radiance (before 8-bit quantization) | 8-bit image |
-|---|---|---|
-| fog, defocus, far-focus defocus, motion blur | low light, over-exposure | sensor noise, JPEG |
+## Installation
 
-## Generate degraded data
-
-This repository contains the pipeline that produced Degrade3D. The four scene-side types are path-traced in **Blender 4.5.3 LTS** (build hash `67807e1800cc`), the version used for the paper; the four image-side types run in Python on the clean render.
+**Blender 4.5.3 LTS** renders the clean views and the four scene-side types. Use this exact version (build hash `67807e1800cc`) to reproduce the paper's images; download it from <https://download.blender.org/release/Blender4.5/>. Blender needs no extra Python packages. Other 4.x versions are untested; Blender 5.x is not supported.
 
 ```bash
-pip install -r requirements.txt     # numpy, scipy, pillow, OpenEXR (for the image-side types)
+blender --version    # Blender 4.5.3 LTS, build hash: 67807e1800cc
+```
+
+**Python 3.9+** runs the four image-side types:
+
+```bash
+git clone https://github.com/123456seven89/Degrade3D.git && cd Degrade3D
+pip install -r requirements.txt     # numpy, scipy, pillow, OpenEXR
+```
+
+A GPU is optional (OptiX, CUDA, HIP or oneAPI); without one, Blender renders on the CPU.
+
+## Quick start
+
+Download a scene from its official source (ScanNet++, Replica or HM3D; this repository does not redistribute them), then render the clean views and all degradations in one command:
+
+```bash
 export BLENDER=/path/to/blender-4.5.3-linux-x64/blender
 
 python scripts/generate.py --blender "$BLENDER" --adapter hm3d \
@@ -53,52 +68,108 @@ python scripts/generate.py --blender "$BLENDER" --adapter hm3d \
     --config paper/hm3d --out outputs/hm3d/00834-AWUFxHEyV3T
 ```
 
-This writes `clean/` (RGB, linear radiance, depth, poses) and `corruption/<type>/severity_<k>/` for all eight types and five levels. The source scenes are not redistributed; download them from ScanNet++, Replica and HM3D (see [Source datasets](#source-datasets)).
-
-| Guide | What it covers |
-|---|---|
-| [docs/GENERATION.md](docs/GENERATION.md) | installation, Blender version, step-by-step generation, reproducing the paper's data, your own scenes, output format |
-| [docs/CUSTOMIZE.md](docs/CUSTOMIZE.md) | changing severities (milder, stronger, more levels, per-scene), adding your own degradation types as plugins |
-| [docs/PARAMETERS.md](docs/PARAMETERS.md) | every parameter of every type, its physical meaning, defaults and the paper's values per dataset |
-
 ```text
-degrade3d/                  image-side degradations, config loader, image I/O (pure Python)
-blender/                    Blender scripts: clean render, scene-side degradations, scene loaders
-configs/paper/              severity schedules used in the paper (ScanNet++, HM3D, Replica)
-configs/examples/           example custom schedules
-trajectories/               camera trajectories of the 30 benchmark scenes
-examples/plugins/           two example plugins (vignetting, haze)
-scripts/                    generate.py (end to end), apply_image_degradations.py, show_config.py
+outputs/hm3d/00834-AWUFxHEyV3T/
+├── clean/      rgb/*.png, rgb_exr/*.exr (linear radiance), depth/*.exr (metres), meta.json (intrinsics, poses)
+└── corruption/<type>/severity_<k>/   rgb/*.png and meta.json with the exact parameters used
 ```
 
-## Leaderboard
+Useful options: `--types fog,noise` and `--levels 1,3` render a subset; `--frames 1 --samples 64` makes a quick test; `--device OPTIX` selects the GPU. Camera trajectories of all 30 benchmark scenes are in `trajectories/`, and `--config paper/scannetpp | paper/hm3d | paper/replica` selects the paper's severities for each dataset.
 
-*Degraded* is the mean over the 40 degraded conditions on all 30 scenes. RmCE compares each model's error increase over its own clean error with that of VGGT, averaged over degradation types (VGGT = 100, lower is better). &dagger; marks test-time global alignment.
+**Your own scene.** Any mesh Blender can import (`.ply`, `.obj`, `.glb`, `.fbx`) works with `--adapter mesh`, plus a trajectory file listing camera positions and look-at points. See [Your own scenes](docs/GENERATION.md#your-own-scenes).
 
-| Model | Pose Clean &uarr; | Pose Degraded &uarr; | Pose RmCE &darr; | Depth Clean &darr; | Depth Degraded &darr; | Depth RmCE &darr; | Recon Clean &darr; | Recon Degraded &darr; | Recon RmCE &darr; |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DA3-Giant | **0.988** | **0.587** | 87.6 | **0.014** | 0.126 | 115.2 | **0.019** | 0.223 | 108.8 |
-| VGGT-&Omega; | 0.959 | 0.548 | 84.5 | 0.016 | 0.124 | 79.7 | 0.022 | 0.197 | 68.8 |
-| DA3-Large | 0.918 | 0.408 | 113.9 | 0.019 | 0.154 | 152.4 | 0.028 | 0.280 | 150.9 |
-| VGGT | 0.904 | 0.433 | 100.0 | 0.018 | 0.153 | 100.0 | 0.023 | 0.258 | 100.0 |
-| &pi;<sup>3</sup> | 0.864 | 0.509 | 72.8 | 0.020 | **0.102** | **62.8** | 0.028 | **0.175** | **57.8** |
-| MASt3R&dagger; | 0.831 | 0.363 | 103.4 | 0.054 | 0.275 | 270.4 | 0.049 | 0.273 | 145.1 |
-| DUSt3R&dagger; | 0.727 | 0.209 | 114.0 | 0.038 | 0.298 | 298.2 | 0.050 | 0.466 | 254.8 |
-| MapAnything | 0.632 | 0.218 | 89.3 | 0.035 | 0.246 | 176.6 | 0.045 | 0.327 | 130.5 |
-| FastVGGT | 0.627 | 0.312 | **66.5** | 0.022 | 0.154 | 97.8 | 0.034 | 0.267 | 99.2 |
-| MVDUSt3R+ | 0.620 | 0.190 | 93.5 | 0.124 | 0.287 | 172.1 | 0.067 | 0.386 | 188.6 |
-| CUT3R | 0.563 | 0.158 | 89.6 | 0.040 | 0.381 | 341.0 | 0.059 | 0.440 | 231.0 |
-| Fast3R | 0.400 | 0.063 | 75.5 | 0.126 | 0.288 | 177.3 | 0.082 | 0.508 | 267.1 |
+## DIY: your own severities
 
-Bold marks the best value in each column. AbsRel is capped at 2.0. DA3-Base and DA3-Small are reported in the model-scaling study of the paper.
+Severities live in JSON configs, never in the code. A config can extend another one and change only what it needs. Save this as `configs/my_schedule.json`:
+
+```json
+{
+  "name": "my_schedule",
+  "extends": "paper/common",
+  "degradations": {
+    "fog":         {"levels": {"1": {"ramp_bright": 0.5}, "6": {"ramp_bright": 4.0}}},
+    "noise":       {"levels": {"6": {"lambda": 1.2, "sigma_read": 0.4, "sigma_row": 0.2}}},
+    "motion_blur": {"params": {"interpolation": "LINEAR"}}
+  }
+}
+```
+
+This makes fog level 1 lighter, adds a sixth, stronger level to fog and noise, and makes motion blur sweep exactly the nominal camera motion. Everything else stays as in the paper. Check the result, then render with it:
+
+```bash
+python scripts/show_config.py my_schedule            # print every level's merged parameters
+python scripts/generate.py ... --config my_schedule --types fog,noise --levels 1,6
+```
+
+Which parameter to change for each type, and in which direction it gets stronger, is listed in [CUSTOMIZE.md](docs/CUSTOMIZE.md#2-which-parameter-controls-each-degradation). Every parameter, with its physical meaning and default, is in [PARAMETERS.md](docs/PARAMETERS.md).
+
+## DIY: new degradation types
+
+A new type is one Python file passed as a plugin; nothing in the repository has to change. Decide first where it happens:
+
+| It happens… | Examples | Write |
+|---|---|---|
+| on light before the sensor digitises it | vignetting, colour cast, chromatic aberration | NumPy function on linear radiance (`SOURCE = "exr"`) |
+| after the image is stored | compression, resizing, packet loss | NumPy function on the 8-bit image (`SOURCE = "png"`) |
+| in the 3D scene | haze, smoke, rain, rolling shutter | Blender module that changes the scene, renders, then undoes the change |
+
+An image-side plugin, complete:
+
+```python
+# my_vignetting.py
+import math
+import numpy as np
+from degrade3d.image_io import linear_to_srgb_u8
+
+NAME = "vignetting"                  # config key and output folder
+SOURCE = "exr"                       # input: linear radiance (float32, H x W x 3)
+DEFAULTS = {"falloff_power": 4.0, "hfov_deg": 60.0}
+LEVEL_KEYS = ("strength",)           # every level must set these
+
+def level_rng(params, level):        # random generator for the level, or None
+    return None
+
+def apply(image, params, *, level, frame_id, rng):
+    h, w, _ = image.shape
+    f = (w / 2) / math.tan(math.radians(params["hfov_deg"] / 2))
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    cos_t = f / np.sqrt(f**2 + (x - (w - 1) / 2) ** 2 + (y - (h - 1) / 2) ** 2)
+    gain = 1 - params["strength"] * (1 - cos_t ** params["falloff_power"])
+    return linear_to_srgb_u8(np.clip(image * gain[..., None], 0, 1))     # uint8, H x W x 3
+```
+
+Give it levels in a config (`"vignetting": {"levels": {"1": {"strength": 0.2}, …}}`) and pass the file:
+
+```bash
+python scripts/generate.py ... --config my_schedule --types vignetting --image-plugin my_vignetting.py
+```
+
+Scene-side plugins work the same way with `--scene-plugin`. Two working examples, `examples/plugins/vignetting.py` and `examples/plugins/haze.py`, come with levels in `configs/examples/plugins_demo.json`. [CUSTOMIZE.md](docs/CUSTOMIZE.md#4-adding-a-new-degradation-type) explains the interfaces, randomness and how to make a plugin built-in.
+
+## Documentation
+
+| Guide | Contents |
+|---|---|
+| [docs/GENERATION.md](docs/GENERATION.md) | installation, step-by-step generation, scene adapters, reproducing the paper's data, your own scenes and trajectories, output format, speed, troubleshooting |
+| [docs/CUSTOMIZE.md](docs/CUSTOMIZE.md) | config format, which parameter controls each type, recipes (milder, stronger, more levels, per-scene), plugins, calibrating a new schedule |
+| [docs/PARAMETERS.md](docs/PARAMETERS.md) | every parameter of every type: physics, defaults, and the paper's values per dataset |
+
+```text
+degrade3d/          image-side degradations, config loader, image I/O (pure Python)
+blender/            Blender scripts: clean render, scene-side degradations, scene loaders
+configs/paper/      severities used in the paper (ScanNet++, HM3D, Replica)
+configs/examples/   example custom configs
+trajectories/       camera trajectories of the 30 benchmark scenes
+examples/plugins/   example plugins (vignetting, haze)
+scripts/            generate.py (end to end), apply_image_degradations.py, show_config.py
+```
 
 ## Release plan
 
 - [x] Project page
-- [x] Rendering pipeline: Blender 4.5.3 scripts, degradation modules and severity schedules
-- [x] Camera trajectories of the 30 scenes and the paper's per-dataset parameters
-- [ ] Evaluation toolkit: data loaders, metrics (AUC@5, AbsRel, Overall, RmCE, RDS) and wrappers for the evaluated models
-- [ ] Frozen results for every model and a script that recomputes the leaderboard
+- [x] Degradation-synthesis pipeline: Blender 4.5.3 scripts, degradation modules, severity configs, tutorials
+- [x] Camera trajectories of the 30 benchmark scenes and the paper's per-dataset parameters
+- [ ] Evaluation toolkit: data loaders, metrics and wrappers for the evaluated models
 - [ ] Rendered views, released as far as the source-dataset terms allow (see below)
 
 ## Source datasets
