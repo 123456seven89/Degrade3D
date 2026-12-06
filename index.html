@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Degrade3D</title>
+<meta name="description" content="Degrade3D: a physically rendered benchmark for the corruption robustness of feed-forward 3D reconstruction models (AAAI 2027).">
+<meta property="og:title" content="Degrade3D: Benchmarking Corruption Robustness for Feed-forward 3D Reconstruction Models">
+<meta property="og:description" content="30 indoor scenes, 8 degradation types x 5 severities, rendered from ground-truth meshes; 14 models evaluated on pose, depth and reconstruction.">
+<meta property="og:image" content="https://123456seven89.github.io/Degrade3D/static/images/fig01_degraded_views.webp">
+<meta property="og:url" content="https://123456seven89.github.io/Degrade3D/">
+<link rel="canonical" href="https://123456seven89.github.io/Degrade3D/">
+<style>
+:root {
+  --bg: #fbfbf9;
+  --surface: #ffffff;
+  --surface-2: #f2f2ee;
+  --text: #1c1d1f;
+  --muted: #5d6066;
+  --line: #e2e2dc;
+  --accent: #1f6f78;
+  --accent-soft: #e3f0f1;
+  --accent-text: #ffffff;
+  --cat-scene: #2f6db3;
+  --cat-radiance: #b26a12;
+  --cat-image: #7a4fb0;
+  --best-bg: #e6f2e9;
+  --best-text: #1d5e30;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.05);
+  --radius: 12px;
+  --maxw: 1080px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121416; --surface: #1a1d20; --surface-2: #22262a; --text: #e8e9ea;
+    --muted: #a3a8ae; --line: #30353a; --accent: #5cb8c2; --accent-soft: #1d3336;
+    --accent-text: #0d1214; --cat-scene: #7fb0ec; --cat-radiance: #e3a656; --cat-image: #b997e6;
+    --best-bg: #1f3526; --best-text: #9ad7aa; --shadow: 0 1px 2px rgba(0,0,0,.4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121416; --surface: #1a1d20; --surface-2: #22262a; --text: #e8e9ea;
+  --muted: #a3a8ae; --line: #30353a; --accent: #5cb8c2; --accent-soft: #1d3336;
+  --accent-text: #0d1214; --cat-scene: #7fb0ec; --cat-radiance: #e3a656; --cat-image: #b997e6;
+  --best-bg: #1f3526; --best-text: #9ad7aa; --shadow: 0 1px 2px rgba(0,0,0,.4);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 16px; }
+
+/* draft banner: delete before release */
+.draft { background: #fff4d6; color: #5c4400; font-size: 13px; text-align: center; padding: 6px 16px; }
+:root[data-theme="dark"] .draft { background: #3a3016; color: #f1d98c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .draft { background: #3a3016; color: #f1d98c; } }
+
+/* nav */
+nav.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+nav.top .wrap { display: flex; align-items: center; gap: 20px; height: 52px; }
+nav.top .brand { font-weight: 700; color: var(--text); letter-spacing: -.01em; white-space: nowrap; }
+nav.top .links { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+nav.top .links::-webkit-scrollbar { display: none; }
+nav.top .links a { color: var(--muted); font-size: 14px; white-space: nowrap; }
+nav.top .links a:hover { color: var(--text); text-decoration: none; }
+.theme-btn { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 8px; height: 32px; width: 32px; cursor: pointer; flex: none; }
+
+/* hero */
+header.hero { padding: 56px 0 28px; text-align: center; }
+.venue { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--accent); background: var(--accent-soft); padding: 3px 12px; border-radius: 999px; margin-bottom: 18px; }
+h1 { font-size: clamp(28px, 4.6vw, 44px); line-height: 1.15; letter-spacing: -.02em; margin: 0 auto 6px; max-width: 900px; }
+h1 .name { color: var(--accent); }
+.subtitle { font-size: clamp(17px, 2.2vw, 21px); color: var(--muted); margin: 0 auto 22px; max-width: 760px; }
+.authors { font-size: 17px; margin: 0 0 4px; }
+.authors span { white-space: nowrap; margin: 0 6px; }
+.affil { color: var(--muted); font-size: 14.5px; margin-bottom: 24px; }
+.affil span { margin: 0 8px; white-space: nowrap; }
+.btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 15px; font-weight: 600; }
+.btn:hover { text-decoration: none; opacity: .88; }
+.btn svg { width: 16px; height: 16px; }
+.btn.todo { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
+
+/* sections */
+section { padding: 44px 0; }
+section + section { border-top: 1px solid var(--line); }
+h2 { font-size: 28px; letter-spacing: -.015em; margin: 0 0 8px; }
+.lead { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
+h3 { font-size: 18px; margin: 0 0 6px; }
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+.figure img { border-radius: 6px; margin: 0 auto; background: #fff; }
+.figure.teaser img { max-width: 860px; width: 100%; height: auto; }
+.caption { color: var(--muted); font-size: 14px; margin: 10px 2px 0; }
+.tldr { font-size: 18px; max-width: 860px; margin: 26px auto 0; text-align: left; }
+.abstract { max-width: 860px; margin: 0 auto; }
+.abstract p { margin: 0 0 12px; }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 28px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.stat b { display: block; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 13.5px; }
+
+/* explorer */
+.explorer { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+@media (max-width: 860px) { .explorer { grid-template-columns: 1fr; } }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.seg button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.seg button:focus-visible, .types button:focus-visible, .sev button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.compare { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: var(--surface-2); user-select: none; touch-action: pan-y; cursor: ew-resize; }
+.compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.compare .deg { clip-path: inset(0 0 0 var(--split, 50%)); }
+.compare .handle { position: absolute; top: 0; bottom: 0; left: var(--split, 50%); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); pointer-events: none; }
+.compare .handle::after { content: "\2194"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #222; display: grid; place-items: center; font-size: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.compare .tag { position: absolute; top: 10px; padding: 2px 9px; font-size: 12.5px; font-weight: 600; border-radius: 6px; background: rgba(0,0,0,.6); color: #fff; pointer-events: none; }
+.compare .tag.l { left: 10px; } .compare .tag.r { right: 10px; }
+.compare input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+.strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+.strip button { padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; cursor: pointer; background: none; position: relative; }
+.strip button[aria-pressed="true"] { border-color: var(--accent); }
+.strip button span { position: absolute; left: 4px; bottom: 3px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; }
+.strip img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.panel .label { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.types { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; }
+.types button { font: inherit; font-size: 13.5px; text-align: left; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 7px; }
+.types button[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.sev { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px; }
+.sev button { font: inherit; font-weight: 600; padding: 6px 0; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.sev button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; margin-bottom: 8px; }
+.mech { font-size: 14px; color: var(--muted); margin: 0; }
+.mech b { color: var(--text); font-weight: 600; }
+.legend { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); margin-top: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* leaderboard */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums; min-width: 820px; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+thead th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--surface); }
+thead tr.group th { color: var(--text); font-size: 14px; border-bottom: none; text-align: center; }
+thead tr.group th:first-child { text-align: left; }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { color: var(--text); }
+th.sortable[aria-sort="ascending"]::after { content: " \25B2"; font-size: 10px; }
+th.sortable[aria-sort="descending"]::after { content: " \25BC"; font-size: 10px; }
+td.best { font-weight: 700; color: var(--best-text); background: var(--best-bg); }
+td.second { text-decoration: underline; text-underline-offset: 3px; }
+tr.ref td:first-child::after { content: "ref"; font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 6px; }
+tbody tr:last-child td { border-bottom: none; }
+td.gsep, th.gsep { border-left: 1px solid var(--line); }
+.notes { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+
+/* findings */
+.findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 760px) { .findings { grid-template-columns: 1fr; } }
+.finding { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.finding.wide { grid-column: 1 / -1; }
+.finding .num { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .06em; }
+.finding p { margin: 0; font-size: 15px; color: var(--muted); }
+.finding p b { color: var(--text); }
+.finding img { border-radius: 6px; background: #fff; margin: auto auto 0; max-height: 340px; width: auto; max-width: 100%; }
+.finding.wide img { max-height: none; width: 100%; }
+
+table.mini { min-width: 0; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+table.mini th, table.mini td { padding: 6px 12px; }
+table.mini th:first-child, table.mini td:first-child { position: static; }
+table.mini tbody tr:last-child td { border-bottom: none; }
+
+/* resources */
+.res { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.res .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.res .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.status { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-bottom: 8px; }
+
+/* bibtex */
+.bib { position: relative; }
+.bib pre { margin: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; overflow-x: auto; font: 13.5px/1.55 var(--mono); }
+.copy { position: absolute; top: 10px; right: 10px; font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 13.5px; }
+footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">Degrade3D</a>
+    <div class="links">
+      <a href="#overview">Overview</a>
+      <a href="#explorer">Explorer</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#findings">Findings</a>
+      <a href="#resources">Code &amp; Data</a>
+      <a href="#citation">Citation</a>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle color theme">&#9680;</button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="venue">AAAI 2027</div>
+    <h1><span class="name">Degrade3D</span>: Benchmarking Corruption Robustness for Feed-forward 3D Reconstruction Models</h1>
+    <p class="subtitle">Paired clean and degraded views, rendered from ground-truth meshes with a physically based pipeline.</p>
+    <p class="authors">
+      <span>Zhiheng Zhang<sup>1</sup></span>
+      <span>Dongliang Xu<sup>1</sup></span>
+      <span>Xiangtao Kong<sup>2</sup></span>
+      <span>Shengliang Liu<sup>1</sup></span>
+      <span>Tianyu Wang<sup>3</sup></span>
+      <span>Yue Yao<sup>1</sup></span>
+    </p>
+    <p class="affil">
+      <span><sup>1</sup>Shandong University</span>
+      <span><sup>2</sup>The Hong Kong Polytechnic University</span>
+      <span><sup>3</sup>Mohamed bin Zayed University of Artificial Intelligence</span>
+    </p>
+    <div class="btn-row">
+      <!-- Hidden until the links exist: set href, drop class="todo", and move out of this comment.
+      <a class="btn todo" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+      <a class="btn todo" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>arXiv</a>
+      <a class="btn todo" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6"/></svg>Supplement</a>
+      <a class="btn todo" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>Data</a>
+      -->
+      <a class="btn" href="https://github.com/123456seven89/Degrade3D"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+      <a class="btn" href="#leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Leaderboard</a>
+      <a class="btn" href="#citation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h4v4H7zM13 7h4v4h-4z"/><path d="M7 11c0 3-1 5-3 6M13 11c0 3-1 5-3 6"/></svg>BibTeX</a>
+    </div>
+  </div>
+</header>
+
+<section id="overview" style="padding-top:8px">
+  <div class="wrap">
+    <div class="figure teaser">
+      <img src="static/images/fig01_degraded_views.webp" alt="One indoor view under each of the eight degradation types at increasing severity" width="1506" height="990">
+      <p class="caption">Each scene is rendered under a clean reference and eight degradation types at five severity levels, with the camera trajectory and 3D ground truth held fixed.</p>
+    </div>
+
+    <p class="tldr"><b>TL;DR.</b> Feed-forward 3D models are evaluated almost entirely on clean images. Degrade3D renders paired clean and degraded views from ground-truth meshes and shows that every one of 14 tested models degrades sharply in pose, depth and reconstruction, that predicted confidence stops tracking error, and that image restoration often makes 3D results worse.</p>
+
+    <div class="stats" aria-label="Benchmark at a glance">
+      <div class="stat"><b>30</b><span>indoor scenes from ScanNet++, Replica, HM3D</span></div>
+      <div class="stat"><b>8 &times; 5</b><span>degradation types &times; severity levels</span></div>
+      <div class="stat"><b>12,300</b><span>rendered views at 1024&times;768</span></div>
+      <div class="stat"><b>14</b><span>models evaluated zero-shot</span></div>
+      <div class="stat"><b>3</b><span>tasks: pose, depth, reconstruction</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="abstract">
+  <div class="wrap abstract">
+    <h2>Abstract</h2>
+    <p>Feed-forward 3D reconstruction models have made rapid progress in camera pose estimation, depth prediction, and scene reconstruction, yet their robustness to degradations encountered during real-world capture remains unclear. A key obstacle is that paired clean and degraded views with reliable 3D ground truth are difficult to collect, making the effects of such degradations on models hard to quantify. To this end, we introduce Degrade3D, a degradation-robustness benchmark for feed-forward 3D reconstruction models. Built on standard 3D evaluation datasets (ScanNet++, Replica, and HM3D), Degrade3D leverages their ground-truth meshes to render paired clean and degraded views through a physically based ray-tracing pipeline. We evaluate feed-forward models on pose, depth, and reconstruction and uncover substantial performance drops for all tested models, with the magnitude of these drops varying by task and degradation type. Controlled mixed-view experiments further reveal that, unlike distractor views from other scenes, degraded views can still provide useful geometric evidence. We also find that confidence scores become increasingly unreliable indicators of prediction error as degradation severity increases. Finally, we explore ways to enhance corruption robustness and find that using image restoration as preprocessing often worsens downstream 3D performance despite improving image quality.</p>
+    <!-- TODO: sync with the camera-ready abstract -->
+  </div>
+</section>
+
+<section id="explorer">
+  <div class="wrap">
+    <h2>Degradation explorer</h2>
+    <p class="lead">Pick a scene, a degradation type and a severity. Drag across the image to compare the clean view (left) with the degraded view (right) from the same camera pose.</p>
+
+    <div class="explorer">
+      <div>
+        <div class="seg" id="sceneSeg" role="group" aria-label="Scene"></div>
+        <div class="compare" id="compare">
+          <img class="clean" id="imgClean" alt="Clean view">
+          <img class="deg" id="imgDeg" alt="Degraded view">
+          <div class="handle" aria-hidden="true"></div>
+          <span class="tag l">Clean</span>
+          <span class="tag r" id="tagDeg">Degraded</span>
+          <input type="range" id="splitRange" min="0" max="100" value="50" aria-label="Comparison divider position">
+        </div>
+        <div class="strip" id="strip" role="group" aria-label="Severity thumbnails"></div>
+      </div>
+
+      <div class="panel">
+        <p class="label">Degradation type</p>
+        <div class="types" id="typeGrid" role="group" aria-label="Degradation type"></div>
+        <p class="label">Severity</p>
+        <div class="sev" id="sevGrid" role="group" aria-label="Severity level"></div>
+        <span class="chip" id="catChip"></span>
+        <p class="mech" id="mechText"></p>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--cat-scene)"></i>Path-traced in the scene</span>
+          <span><i class="dot" style="background:var(--cat-radiance)"></i>Linear radiance</span>
+          <span><i class="dot" style="background:var(--cat-image)"></i>8-bit image</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="benchmark">
+  <div class="wrap">
+    <h2>How Degrade3D is built</h2>
+    <p class="lead">Ground-truth meshes and fixed camera poses yield paired clean and degraded views. Fog, defocus, far-focus defocus and motion blur are path-traced with Blender Cycles; low light and over-exposure operate on 32-bit linear radiance before quantization; noise and JPEG are applied to the 8-bit image. Models receive only RGB views, and every degraded view is scored against the ground truth of its clean counterpart.</p>
+    <div class="figure">
+      <img src="static/images/fig02_benchmark_pipeline.webp" alt="Pipeline: meshes and camera poses feed path tracing, linear-radiance processing and RGB post-processing" width="1800" height="816" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section id="leaderboard">
+  <div class="wrap">
+    <h2>Leaderboard</h2>
+    <p class="lead">Zero-shot results on all 30 scenes. <i>Degraded</i> is the mean over the 40 degraded conditions. RmCE compares each model's error increase over its own clean error with that of VGGT (VGGT&nbsp;=&nbsp;100, lower is better). Click a column header to sort.</p>
+    <div class="table-wrap">
+      <table id="lb">
+        <thead>
+          <tr class="group">
+            <th></th>
+            <th colspan="3" class="gsep">Pose &middot; AUC@5 &uarr;</th>
+            <th colspan="3" class="gsep">Depth &middot; AbsRel &darr;</th>
+            <th colspan="3" class="gsep">Reconstruction &middot; Overall (m) &darr;</th>
+          </tr>
+          <tr id="lbHead"></tr>
+        </thead>
+        <tbody id="lbBody"></tbody>
+      </table>
+    </div>
+    <p class="notes">Best per column is highlighted, second best underlined. &dagger;&nbsp;Test-time global alignment. AbsRel is capped at 2.0. DA3-Base and DA3-Small appear in the model-scaling study of the paper.
+      <!-- TODO: "Submit your model" link to the evaluation guide in the repo --></p>
+  </div>
+</section>
+
+<section id="findings">
+  <div class="wrap">
+    <h2>Key findings</h2>
+    <p class="lead">All numbers are from the paper, averaged over the 30 benchmark scenes unless noted.</p>
+    <div class="findings">
+      <article class="finding">
+        <div class="num">01 &middot; ROBUSTNESS GAP</div>
+        <h3>Every model degrades sharply</h3>
+        <p>Averaged over the 40 degraded conditions, the best pose model, DA3-Giant, falls from AUC@5 <b>0.988</b> to <b>0.587</b>. The best depth and reconstruction model, &pi;<sup>3</sup>, goes from AbsRel <b>0.020</b> to <b>0.102</b> and from Overall <b>0.028&nbsp;m</b> to <b>0.175&nbsp;m</b>. No model leads on all three tasks.</p>
+      </article>
+      <article class="finding">
+        <div class="num">02 &middot; CLEAN CAPABILITY</div>
+        <h3>Degraded performance tracks clean performance</h3>
+        <p>Across models, clean and degraded scores are strongly rank-correlated (Spearman &rho; <b>0.94</b>, <b>0.82</b> and <b>0.89</b> for pose, depth and reconstruction). Gains under degradation mostly follow clean capability rather than robustness beyond it.</p>
+      </article>
+      <article class="finding wide">
+        <div class="num">03 &middot; TASK-SPECIFIC EFFECTS</div>
+        <h3>The hardest degradation depends on the task</h3>
+        <p>Relative to the task-wise average (RDS), fog hurts reconstruction most (<b>1.71</b>) and far-focus defocus hurts depth most (<b>1.47</b>), while pose has a flatter profile. Over-exposure and JPEG stay below average on all three tasks.</p>
+        <img src="static/images/fig03_degradation_sensitivity.webp" alt="Relative degradation sensitivity per task and degradation type" width="2000" height="364" loading="lazy">
+      </article>
+      <article class="finding">
+        <div class="num">04 &middot; VIEW COMPOSITION</div>
+        <h3>Degraded views still carry geometry</h3>
+        <p>With ten clean anchor views fixed, inserting degraded views of the same scene raises pose accuracy, whereas distractor views from other scenes lower it (four models, ten ScanNet++ scenes).</p>
+        <!-- TODO: quote the k = 10 numbers once the camera-ready text and Fig. 4 agree -->
+        <img src="static/images/fig04_mixed_views.webp" alt="Pose AUC@5 versus number of inserted clean, degraded or irrelevant views" width="1012" height="726" loading="lazy">
+      </article>
+      <article class="finding">
+        <div class="num">05 &middot; CONFIDENCE</div>
+        <h3>Confidence stops tracking error</h3>
+        <p>On ScanNet++ and averaged over 12 models, normalized AUSE rises from <b>0.352</b> on clean inputs to <b>0.545</b> at severity 5, and AURG falls from <b>0.267</b> to <b>0.008</b>. At severity 5, seven models reject pixels by confidence <b>worse than random</b> (negative AURG).</p>
+        <table class="mini">
+          <thead><tr><th>Input</th><th>AUSE &darr;</th><th>AURG &uarr;</th></tr></thead>
+          <tbody>
+            <tr><td>Clean</td><td>0.352</td><td>0.267</td></tr>
+            <tr><td>Severity 1</td><td>0.391</td><td>0.212</td></tr>
+            <tr><td>Severity 3</td><td>0.453</td><td>0.117</td></tr>
+            <tr><td>Severity 5</td><td>0.545</td><td>0.008</td></tr>
+          </tbody>
+        </table>
+        <p class="notes" style="margin:0">Mean over the 12 models of the paper's confidence table. AURG&nbsp;=&nbsp;0 means rejecting pixels by confidence is no better than random.</p>
+      </article>
+      <article class="finding">
+        <div class="num">06 &middot; RESTORATION</div>
+        <h3>Better images, worse geometry</h3>
+        <p>Across ten restoration and preprocessing configurations on ten ScanNet++ scenes, <b>67 of 91</b> conditions that raise PSNR lower pose AUC@5, and <b>80 of 94</b> that raise SSIM increase depth AbsRel.</p>
+        <img src="static/images/fig05_image_restoration.webp" alt="Change in image quality versus change in 3D metrics for restoration configurations" width="1589" height="792" loading="lazy">
+      </article>
+      <article class="finding">
+        <div class="num">07 &middot; FINE-TUNING</div>
+        <h3>Rendered degradations transfer to real captures</h3>
+        <p>Fine-tuning &pi;<sup>3</sup> on rendered defocus raises pose AUC@5 on real defocused captures from RealX3D from <b>0.746</b> to <b>0.939</b> (mild) and <b>0.690</b> to <b>0.907</b> (strong). Rendered fog does not substitute for real smoke.</p>
+        <img src="static/images/fig06_real_world_transfer.webp" alt="Pose AUC@5 on RealX3D before and after degradation-specific fine-tuning" width="1604" height="727" loading="lazy">
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="resources">
+  <div class="wrap">
+    <h2>Code &amp; data</h2>
+    <p class="lead">Everything needed to reproduce the benchmark and evaluate a new model.</p>
+    <!-- TODO: set each status and link when released -->
+    <div class="res">
+      <div class="card"><span class="status">Planned</span><h3>Evaluation toolkit</h3><p>Data loaders, pose / depth / reconstruction metrics, RmCE and RDS, plus wrappers for the 14 evaluated models.</p></div>
+      <div class="card"><span class="status">Planned</span><h3>Rendering pipeline</h3><p>Blender 4.5.3 Cycles scripts, corruption modules and the exact severity schedules, to regenerate Degrade3D or apply it to new meshes.</p></div>
+      <div class="card"><span class="status">Planned</span><h3>Benchmark data</h3><p>Camera trajectories, scene lists and condition metadata. Rendered views follow the terms of ScanNet++, Replica and HM3D.</p></div>
+      <div class="card"><span class="status">Planned</span><h3>Frozen results</h3><p>Per-condition outputs for every model and a script that recomputes all leaderboard numbers.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="citation">
+  <div class="wrap">
+    <h2>Citation</h2>
+    <div class="bib">
+      <button class="copy" id="copyBib" type="button">Copy</button>
+<pre id="bibText">@inproceedings{zhang2027degrade3d,
+  title     = {Benchmarking Corruption Robustness for Feed-forward 3D Reconstruction Models},
+  author    = {Zhang, Zhiheng and Xu, Dongliang and Kong, Xiangtao and Liu, Shengliang and Wang, Tianyu and Yao, Yue},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Degrade3D renders views from <a href="https://scannetpp.mlsg.cit.tum.de/scannetpp/">ScanNet++</a>, <a href="https://github.com/facebookresearch/Replica-Dataset">Replica</a> and <a href="https://aihabitat.org/datasets/hm3d/">HM3D</a>; the source scenes remain under their original terms.</p>
+    <p>&copy; 2027 the Degrade3D authors.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Assets resolve through this function so a bundled preview can inline them.
+  const asset = (p) => (window.__ASSETS && window.__ASSETS[p]) || p;
+  document.querySelectorAll('img[src^="static/"]').forEach((img) => { img.src = asset(img.getAttribute('src')); });
+
+  /* theme toggle */
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeBtn');
+  try { const t = localStorage.getItem('d3d-theme'); if (t) root.dataset.theme = t; } catch (e) {}
+  themeBtn.addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('d3d-theme', root.dataset.theme); } catch (e) {}
+  });
+
+  /* ---------- degradation explorer ---------- */
+  const SCENES = [
+    { id: 'hm3d_00812', label: 'HM3D · 00812' },
+    { id: 'replica_office_3', label: 'Replica · office_3' },
+  ];
+  const CAT = {
+    scene: { name: 'Path-traced in the scene', color: 'var(--cat-scene)' },
+    radiance: { name: 'Linear radiance', color: 'var(--cat-radiance)' },
+    image: { name: '8-bit image', color: 'var(--cat-image)' },
+  };
+  const TYPES = [
+    { id: 'fog', label: 'Fog', cat: 'scene', knob: 'medium density',
+      text: 'A participating medium with 3D-noise density, path-traced with multiple scattering: contrast falls with optical path length and emissive regions acquire halos.' },
+    { id: 'defocus', label: 'Defocus', cat: 'scene', knob: 'f-number',
+      text: 'A thin lens of finite aperture focused on the near field (0.6–1.8 m), so blur grows with each pixel’s depth offset rather than following one global kernel.' },
+    { id: 'defocus_far', label: 'Far-focus defocus', cat: 'scene', knob: 'f-number',
+      text: 'The same optics focused on the far field (5.5–11 m): nearby structures blur while distant ones stay sharp, the opposite failure pattern.' },
+    { id: 'motion_blur', label: 'Motion blur', cat: 'scene', knob: 'distance and angle swept during exposure',
+      text: 'A seeded camera perturbation integrated over a half-frame shutter; the mid-shutter pose stays the clean view, so trails appear without viewpoint drift.' },
+    { id: 'low_light', label: 'Low light', cat: 'radiance', knob: 'exposure shift and noise scales',
+      text: 'Linear radiance is scaled down, then shot noise, read noise, row banding, digital gain and 12-bit quantization are applied; the darkest regions lose the most signal.' },
+    { id: 'over_exposure', label: 'Over-exposure', cat: 'radiance', knob: 'exposure shift',
+      text: 'Linear radiance is scaled up; energy above saturation drives local spill, multi-scale veiling glare and highlight desaturation.' },
+    { id: 'noise', label: 'Sensor noise', cat: 'image', knob: 'photon budget',
+      text: 'Signal-dependent shot and read noise with row banding, applied to the 8-bit image.' },
+    { id: 'jpeg', label: 'JPEG', cat: 'image', knob: 'quality factor',
+      text: 'A low-bitrate encode–decode round trip with 4:2:0 chroma subsampling; the highest levels also downscale before encoding.' },
+  ];
+  const state = { scene: SCENES[0].id, type: 'defocus', sev: 3, split: 50 };
+  const $ = (id) => document.getElementById(id);
+  const src = (scene, name) => asset(`static/explorer/${scene}/${name}.webp`);
+
+  function pressed(container, attr, value) {
+    container.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(value))));
+  }
+
+  // build controls
+  SCENES.forEach((s) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = s.label; b.dataset.scene = s.id;
+    b.addEventListener('click', () => { state.scene = s.id; render(); });
+    $('sceneSeg').appendChild(b);
+  });
+  TYPES.forEach((t) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.type = t.id;
+    b.innerHTML = `<i class="dot" style="background:${CAT[t.cat].color}"></i>${t.label}`;
+    b.addEventListener('click', () => { state.type = t.id; render(); });
+    $('typeGrid').appendChild(b);
+  });
+  for (let s = 1; s <= 5; s++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = s; b.dataset.sev = s;
+    b.setAttribute('aria-label', `Severity ${s}`);
+    b.addEventListener('click', () => { state.sev = s; render(); });
+    $('sevGrid').appendChild(b);
+  }
+  // thumbnail strip: clean + 5 severities
+  for (let s = 0; s <= 5; s++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.sev = s;
+    b.setAttribute('aria-label', s === 0 ? 'Clean' : `Severity ${s}`);
+    b.innerHTML = `<img alt=""><span>${s === 0 ? 'Clean' : 'S' + s}</span>`;
+    b.addEventListener('click', () => { if (s > 0) { state.sev = s; render(); } });
+    $('strip').appendChild(b);
+  }
+
+  function render() {
+    const t = TYPES.find((x) => x.id === state.type);
+    $('imgClean').src = src(state.scene, 'clean');
+    $('imgDeg').src = src(state.scene, `${state.type}_${state.sev}`);
+    $('imgDeg').alt = `${t.label}, severity ${state.sev}`;
+    $('tagDeg').textContent = `${t.label} · S${state.sev}`;
+    $('strip').querySelectorAll('button').forEach((b) => {
+      const s = Number(b.dataset.sev);
+      b.querySelector('img').src = src(state.scene, s === 0 ? 'clean' : `${state.type}_${s}`);
+      b.setAttribute('aria-pressed', String(s === state.sev));
+    });
+    pressed($('sceneSeg'), 'scene', state.scene);
+    pressed($('typeGrid'), 'type', state.type);
+    pressed($('sevGrid'), 'sev', state.sev);
+    const chip = $('catChip');
+    chip.textContent = CAT[t.cat].name; chip.style.color = CAT[t.cat].color;
+    $('mechText').innerHTML = `${t.text} <b>Severity:</b> ${t.knob}.`;
+  }
+
+  const compare = $('compare');
+  const range = $('splitRange');
+  const setSplit = (v) => { state.split = Math.max(0, Math.min(100, v)); compare.style.setProperty('--split', state.split + '%'); range.value = state.split; };
+  range.addEventListener('input', () => setSplit(Number(range.value)));
+  compare.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      const r = compare.getBoundingClientRect(); setSplit(((e.clientX - r.left) / r.width) * 100);
+    }
+  });
+  setSplit(50);
+  render();
+
+  /* ---------- leaderboard ---------- */
+  // Table 1 of the paper: [model, pose clean, pose deg, pose RmCE, depth clean, depth deg, depth RmCE, recon clean, recon deg, recon RmCE]
+  const ROWS = [
+    ['DA3-Giant', 0.988, 0.587, 87.6, 0.014, 0.126, 115.2, 0.019, 0.223, 108.8],
+    ['VGGT-Ω', 0.959, 0.548, 84.5, 0.016, 0.124, 79.7, 0.022, 0.197, 68.8],
+    ['DA3-Large', 0.918, 0.408, 113.9, 0.019, 0.154, 152.4, 0.028, 0.280, 150.9],
+    ['VGGT', 0.904, 0.433, 100.0, 0.018, 0.153, 100.0, 0.023, 0.258, 100.0],
+    ['π³', 0.864, 0.509, 72.8, 0.020, 0.102, 62.8, 0.028, 0.175, 57.8],
+    ['MASt3R†', 0.831, 0.363, 103.4, 0.054, 0.275, 270.4, 0.049, 0.273, 145.1],
+    ['DUSt3R†', 0.727, 0.209, 114.0, 0.038, 0.298, 298.2, 0.050, 0.466, 254.8],
+    ['MapAnything', 0.632, 0.218, 89.3, 0.035, 0.246, 176.6, 0.045, 0.327, 130.5],
+    ['FastVGGT', 0.627, 0.312, 66.5, 0.022, 0.154, 97.8, 0.034, 0.267, 99.2],
+    ['MVDUSt3R+', 0.620, 0.190, 93.5, 0.124, 0.287, 172.1, 0.067, 0.386, 188.6],
+    ['CUT3R', 0.563, 0.158, 89.6, 0.040, 0.381, 341.0, 0.059, 0.440, 231.0],
+    ['Fast3R', 0.400, 0.063, 75.5, 0.126, 0.288, 177.3, 0.082, 0.508, 267.1],
+  ];
+  const COLS = [
+    { key: 0, label: 'Model' },
+    { key: 1, label: 'Clean', higher: true, fmt: 3, sep: true },
+    { key: 2, label: 'Degraded', higher: true, fmt: 3 },
+    { key: 3, label: 'RmCE', higher: false, fmt: 1 },
+    { key: 4, label: 'Clean', higher: false, fmt: 3, sep: true },
+    { key: 5, label: 'Degraded', higher: false, fmt: 3 },
+    { key: 6, label: 'RmCE', higher: false, fmt: 1 },
+    { key: 7, label: 'Clean', higher: false, fmt: 3, sep: true },
+    { key: 8, label: 'Degraded', higher: false, fmt: 3 },
+    { key: 9, label: 'RmCE', higher: false, fmt: 1 },
+  ];
+  // RmCE of the reference model is 100 by definition, so it is left out of the ranking.
+  const rank = {};
+  COLS.slice(1).forEach((c) => {
+    const vals = ROWS.filter((r) => !(c.label === 'RmCE' && r[0] === 'VGGT')).map((r) => r[c.key]);
+    const uniq = [...new Set(vals)].sort((a, b) => (c.higher ? b - a : a - b));
+    rank[c.key] = { best: uniq[0], second: uniq[1] };
+  });
+  let sort = { key: null, dir: null };
+  const head = $('lbHead');
+  COLS.forEach((c) => {
+    const th = document.createElement('th');
+    th.textContent = c.label;
+    if (c.sep) th.className = 'gsep';
+    th.classList.add('sortable');
+    th.tabIndex = 0;
+    th.setAttribute('aria-sort', 'none');
+    const go = () => {
+      if (sort.key === c.key) sort.dir = sort.dir === 'descending' ? 'ascending' : 'descending';
+      else { sort.key = c.key; sort.dir = c.key === 0 ? 'ascending' : (c.higher ? 'descending' : 'ascending'); }
+      head.querySelectorAll('th').forEach((h) => h.setAttribute('aria-sort', 'none'));
+      th.setAttribute('aria-sort', sort.dir);
+      drawRows();
+    };
+    th.addEventListener('click', go);
+    th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    head.appendChild(th);
+  });
+  function drawRows() {
+    let rows = ROWS.slice();
+    if (sort.key !== null) {
+      const k = sort.key, s = sort.dir === 'ascending' ? 1 : -1;
+      rows.sort((a, b) => (k === 0 ? a[0].localeCompare(b[0]) : a[k] - b[k]) * s);
+    }
+    $('lbBody').innerHTML = rows.map((r) => {
+      const cells = COLS.map((c) => {
+        if (c.key === 0) return `<td>${r[0]}</td>`;
+        const v = r[c.key];
+        const isRef = c.label === 'RmCE' && r[0] === 'VGGT';
+        const cls = [c.sep ? 'gsep' : '', !isRef && v === rank[c.key].best ? 'best' : '', !isRef && v === rank[c.key].second ? 'second' : ''].join(' ').trim();
+        return `<td class="${cls}">${v.toFixed(c.fmt)}</td>`;
+      }).join('');
+      return `<tr class="${r[0] === 'VGGT' ? 'ref' : ''}">${cells}</tr>`;
+    }).join('');
+  }
+  drawRows();
+
+  /* ---------- BibTeX copy ---------- */
+  $('copyBib').addEventListener('click', async () => {
+    const btn = $('copyBib');
+    try { await navigator.clipboard.writeText($('bibText').textContent); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Select and copy'; }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  });
+})();
+</script>
+</body>
+</html>
