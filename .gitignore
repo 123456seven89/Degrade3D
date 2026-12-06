@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+.DS_Store
+# rendered data, checkpoints and run outputs never go into git
+data/
+checkpoints/
+outputs/
+*.npz
+*.exr
+*.pth
+*.safetensors

@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use Degrade3D, please cite the paper below."
+title: "Degrade3D: Benchmarking Corruption Robustness for Feed-forward 3D Reconstruction Models"
+authors:
+  - family-names: Zhang
+    given-names: Zhiheng
+  - family-names: Xu
+    given-names: Dongliang
+  - family-names: Kong
+    given-names: Xiangtao
+  - family-names: Liu
+    given-names: Shengliang
+  - family-names: Wang
+    given-names: Tianyu
+  - family-names: Yao
+    given-names: Yue
+url: "https://123456seven89.github.io/Degrade3D/"
+repository-code: "https://github.com/123456seven89/Degrade3D"
+preferred-citation:
+  type: conference-paper
+  title: "Benchmarking Corruption Robustness for Feed-forward 3D Reconstruction Models"
+  authors:
+    - family-names: Zhang
+      given-names: Zhiheng
+    - family-names: Xu
+      given-names: Dongliang
+    - family-names: Kong
+      given-names: Xiangtao
+    - family-names: Liu
+      given-names: Shengliang
+    - family-names: Wang
+      given-names: Tianyu
+    - family-names: Yao
+      given-names: Yue
+  collection-title: "Proceedings of the AAAI Conference on Artificial Intelligence"
+  year: 2027
