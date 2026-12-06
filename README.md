@@ -76,7 +76,19 @@ outputs/hm3d/00834-AWUFxHEyV3T/
 
 Useful options: `--types fog,noise` and `--levels 1,3` render a subset; `--frames 1 --samples 64` makes a quick test; `--device OPTIX` selects the GPU. Camera trajectories of all 30 benchmark scenes are in `trajectories/`, and `--config paper/scannetpp | paper/hm3d | paper/replica` selects the paper's severities for each dataset.
 
-**Your own scene.** Any mesh Blender can import (`.ply`, `.obj`, `.glb`, `.fbx`) works with `--adapter mesh`, plus a trajectory file listing camera positions and look-at points. See [Your own scenes](docs/GENERATION.md#your-own-scenes).
+## Extend to more scenes and other datasets
+
+The 30 benchmark scenes are a starting point, not a limit. You can add scenes, or carry the same degradations to other datasets, depending on what your data contains:
+
+| Your data | What you can generate | How |
+|---|---|---|
+| more scenes of ScanNet++, Replica or HM3D | clean views, depth and all eight types | the same `--adapter` (`scannetpp`, `replica`, `hm3d`) with a new trajectory |
+| other datasets with 3D scene meshes: scans with vertex colours or photo textures, or synthetic scenes with materials | clean views, depth and all eight types | `--adapter mesh` (any `.ply`, `.obj`, `.glb`, `.fbx`, `.blend`), choosing `--up-axis` and `--shading unlit` (scans) or `lit` (synthetic) |
+| image-only datasets (photos or video frames, no mesh) | the four image-side types: low light, over-exposure, noise, JPEG | list the images in a small `meta.json` and run `scripts/apply_image_degradations.py` |
+
+A **trajectory** is a JSON file with the camera intrinsics and, per view, either a position plus a look-at point or a 4 × 4 camera-to-world matrix. Take the poses from your dataset (OpenCV/COLMAP axes need a 180° flip about x), place cameras in Blender, or list positions by hand; any number of views per scene works. Everything is in metres, and the defaults suit room-sized indoor scenes: for much larger or outdoor scenes, retune the fog density and the focus range of the two defocus types in a config (see the DIY sections below).
+
+Step-by-step instructions for each case, including the trajectory format and the `meta.json` for image-only data: [docs/GENERATION.md](docs/GENERATION.md#more-scenes-and-other-datasets). Data you render from another dataset stays under that dataset's terms.
 
 ## DIY: your own severities
 

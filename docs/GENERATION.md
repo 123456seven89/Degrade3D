@@ -8,7 +8,7 @@ This guide renders clean views of a 3D scene and the eight Degrade3D degradation
 - [Quick start: one scene](#quick-start-one-scene)
 - [Step by step](#step-by-step)
 - [Reproducing the paper's data](#reproducing-the-papers-data)
-- [Your own scenes](#your-own-scenes)
+- [More scenes and other datasets](#more-scenes-and-other-datasets)
 - [Output format](#output-format)
 - [Speed and troubleshooting](#speed-and-troubleshooting)
 
@@ -185,7 +185,32 @@ Path-traced images depend on the Blender build, the compute device and the sampl
 
 **Motion blur.** The paper's motion-blur images were rendered before a keyframe bug was fixed: in 35 of the 1,500 motion-blur images, one camera keyframe was stored as the opposite-sign quaternion, which swings the camera through a large unintended rotation during the exposure. The configs here enable the fix (`"quaternion_fix": true`). To reproduce the paper's images including those 35, set it to `false` (see [CUSTOMIZE.md](CUSTOMIZE.md)).
 
-## Your own scenes
+## More scenes and other datasets
+
+The paper uses 30 scenes, but nothing in the pipeline is tied to them. Each scene needs only a scene file and a trajectory, so the benchmark can grow to more scenes, or move to another dataset. Which path fits depends on what your data contains:
+
+| Your data | Adapter / script | Types you get |
+|---|---|---|
+| more scenes of ScanNet++, HM3D or Replica | `--adapter scannetpp \| hm3d \| replica` | all eight, plus clean depth |
+| other datasets with scene meshes | `--adapter mesh` | all eight, plus clean depth |
+| image-only datasets (no mesh) | `scripts/apply_image_degradations.py` | low light, over-exposure, noise, JPEG |
+
+Images rendered from another dataset stay under that dataset's terms.
+
+### More scenes of ScanNet++, HM3D or Replica
+
+Use the same adapter and config as for the paper's scenes, and write a trajectory for the new scene (format below). For example, any other HM3D scene:
+
+```bash
+python scripts/generate.py --blender "$BLENDER" --adapter hm3d \
+    --scene-path /data/hm3d/00800-TEEsavR23oF/TEEsavR23oF.glb \
+    --trajectory my_trajectories/00800-TEEsavR23oF.json \
+    --config paper/hm3d --out outputs/hm3d/00800-TEEsavR23oF
+```
+
+New Replica scenes need a `.blend` first (`build_replica_blend.py`, see [Get the source scenes](#get-the-source-scenes)). Their fog lights then come from automatic detection of bright texture tiles instead of the paper's hand-checked lights; look at one fog view and, if needed, adjust `--bright-threshold` or pass your own lights file with `--lights`.
+
+### Other datasets with scene meshes
 
 Use the `mesh` adapter for any mesh Blender can import (`.ply`, `.obj`, `.glb`/`.gltf`, `.fbx`):
 
@@ -217,7 +242,28 @@ python scripts/generate.py --blender "$BLENDER" \
 
 Coordinates are in the world frame of the loaded scene (after `--up-axis`), in metres. To get poses, open the mesh in Blender, place a camera, and read `camera.matrix_world`; or convert poses from your own capture (OpenCV/COLMAP camera axes differ from Blender's by a 180° rotation about x).
 
-The defaults assume metric scale and room-sized scenes. For large or outdoor scenes, revisit the focus clamps of the two defocus types and the fog box padding ([PARAMETERS.md](PARAMETERS.md)).
+**Scale.** Everything is in metres and the defaults suit room-sized indoor scenes. For much larger or outdoor scenes, give the fog lower densities, widen the focus range of the two defocus types (`min_focus_m`, `max_focus_m`) and check the fog box padding; all of these are config entries ([CUSTOMIZE.md](CUSTOMIZE.md), [PARAMETERS.md](PARAMETERS.md)). Render one or two views at a few levels and look at them before rendering everything.
+
+### Image-only datasets
+
+Datasets that only have photos or video frames (for example, multi-view captures used for reconstruction) can still get the four image-side types. Put a `meta.json` next to the images that lists them:
+
+```json
+{
+  "scene_name": "my_capture",
+  "frames": [
+    {"id": "0001", "rgb_path": "images/0001.jpg", "rgb_exr_path": "images/0001.jpg"},
+    {"id": "0002", "rgb_path": "images/0002.jpg", "rgb_exr_path": "images/0002.jpg"}
+  ]
+}
+```
+
+```bash
+python scripts/apply_image_degradations.py --clean /data/my_capture --out outputs/my_capture/corruption \
+    --config paper/common --types low_light,over_exposure,noise,jpeg
+```
+
+Paths are relative to the folder given with `--clean`; PNG and JPEG both work, and outputs are written as `<id>.png`. `rgb_path` is the input of noise and JPEG; `rgb_exr_path` is the input of low light and over-exposure, which normally read linear radiance from an EXR. Pointing it at the photo makes them decode the photo with the sRGB curve instead. This is an approximation: a photo has already been clipped at white and tone-mapped by the camera, so over-exposure has no bright highlights above white to spread and low light starts from processed rather than raw values. Fog, defocus and motion blur need scene geometry and are not available for image-only data.
 
 ## Output format
 
