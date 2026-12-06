@@ -485,7 +485,13 @@ footer p { margin: 0 0 6px; }
   ];
   const state = { scene: SCENES[0].id, type: 'defocus', sev: 3, split: 50 };
   const $ = (id) => document.getElementById(id);
-  const src = (scene, name) => asset(`static/explorer/${scene}/${name}.webp`);
+  // Bump EXPLORER_V whenever explorer images change: Pages lets browsers cache them for 10 min.
+  const EXPLORER_V = '20261206c';
+  const src = (scene, name) => {
+    const p = `static/explorer/${scene}/${name}.webp`;
+    const a = asset(p);
+    return a === p ? `${p}?v=${EXPLORER_V}` : a;
+  };
 
   function pressed(container, attr, value) {
     container.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(value))));
