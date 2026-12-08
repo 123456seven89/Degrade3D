@@ -148,7 +148,7 @@ Step 3 only needs the clean folder, so you can apply new image-side settings to 
 
 ## Reproducing the paper's data
 
-The 30 paper scenes and their camera trajectories are in `trajectories/<dataset>/<scene>.json`. Use the dataset's config:
+The 30 paper scenes and their camera trajectories are in `trajectories/<dataset>/<scene>.json`. The ten Replica scenes are also available pre-rendered on [Hugging Face](https://huggingface.co/datasets/123456seven89/Degrade3D-Replica), byte-identical to the paper's; ScanNet++ and HM3D have to be rendered here, since their terms do not allow sharing renders. Use the dataset's config:
 
 | Dataset | Adapter | Scene path | Config |
 |---|---|---|---|

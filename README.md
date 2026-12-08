@@ -20,6 +20,7 @@ This repository contains the degradation-synthesis pipeline of Degrade3D. Give i
 
 ## News
 
+- **2026-12** Benchmark data: the Replica scenes are on [Hugging Face](https://huggingface.co/datasets/123456seven89/Degrade3D-Replica).
 - **2026-12** Degradation-synthesis code released.
 - **2026-12** Degrade3D is accepted to AAAI 2027.
 
@@ -37,6 +38,20 @@ Each degradation is applied where it happens in a real camera, so a clean view a
 | `over_exposure` | linear radiance, before 8-bit | over-exposure with sensor spill, lens glare and highlight desaturation | `ev` (+ spill and glare) |
 | `noise` | 8-bit image | Poisson–Gaussian sensor noise | `lambda` |
 | `jpeg` | 8-bit image | JPEG compression, optionally after downscaling | `quality` |
+
+## Data
+
+The benchmark has 30 indoor scenes, ten from each source dataset. Each scene has ten views, clean and under the eight degradations at five severity levels, with depth and camera poses.
+
+| Scenes | How to get them |
+|---|---|
+| Replica (10) | Download from [Hugging Face](https://huggingface.co/datasets/123456seven89/Degrade3D-Replica) after agreeing to the Replica terms (4.4 GB). The files are identical to those used in the paper. |
+| ScanNet++ (10) | Their terms do not allow us to share renders. Apply for access on the [ScanNet++ website](https://scannetpp.mlsg.cit.tum.de/scannetpp/), then render the scenes with this code. |
+| HM3D (10) | The same: request [HM3D](https://aihabitat.org/datasets/hm3d/) from Matterport, then render the scenes with this code. |
+
+The camera trajectories and per-dataset severity settings of all 30 scenes are in this repository, and [Reproducing the paper's data](docs/GENERATION.md#reproducing-the-papers-data) gives the commands. Images rendered this way match the paper's closely but not bit for bit: path tracing differs by tiny amounts between Blender builds and devices, while the image-side degradations are deterministic.
+
+All renders stay under the terms of their source dataset: non-commercial research only, and cite the source dataset alongside Degrade3D.
 
 ## Installation
 
@@ -182,11 +197,7 @@ scripts/            generate.py (end to end), apply_image_degradations.py, show_
 - [x] Degradation-synthesis pipeline: Blender 4.5.3 scripts, degradation modules, severity configs, tutorials
 - [x] Camera trajectories of the 30 benchmark scenes and the paper's per-dataset parameters
 - [ ] Evaluation toolkit: data loaders, metrics and wrappers for the evaluated models
-- [ ] Rendered views, released as far as the source-dataset terms allow (see below)
-
-## Source datasets
-
-Degrade3D is derived from [ScanNet++](https://scannetpp.mlsg.cit.tum.de/scannetpp/), [Replica](https://github.com/facebookresearch/Replica-Dataset) and [HM3D](https://aihabitat.org/datasets/hm3d/). Their scenes remain under their original terms, which restrict use to non-commercial research and limit redistribution. Please obtain each dataset from its official source and cite it alongside Degrade3D.
+- [x] Benchmark data: Replica scenes on [Hugging Face](https://huggingface.co/datasets/123456seven89/Degrade3D-Replica); ScanNet++ and HM3D are rendered with this code (see [Data](#data))
 
 ## Citation
 
@@ -203,4 +214,4 @@ Degrade3D is derived from [ScanNet++](https://scannetpp.mlsg.cit.tum.de/scannetp
 
 The code, configs and camera trajectories in this repository are released under the [MIT License](LICENSE).
 
-The license does not cover the source datasets. ScanNet++, Replica and HM3D, and any images rendered from their scenes, remain under their original terms (see [Source datasets](#source-datasets)).
+The license does not cover the source datasets. ScanNet++, Replica and HM3D, and any images rendered from their scenes, remain under their original terms (see [Data](#data)). The Replica renders on Hugging Face are shared under the [Replica Dataset Research Terms](https://github.com/facebookresearch/Replica-Dataset/blob/main/LICENSE).
